@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 入力を外に出さないための約束: 外部との通信（fetch・XHR・WebSocket 等）を禁止し、読み込むのはこのサイトのファイルだけにする -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>不動産執行 配当計算</title>
+<meta name="description" content="不動産競売（担保不動産競売・強制競売・形式的競売）の配当額を計算し、配当表（売却代金交付計算書）を作ります。ブラウザの中だけで動き、入力した情報をどこにも送りません。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="favicon.svg" alt="" width="34" height="34">不動産執行 配当計算</div>
+  <div class="right noprint">
+    <button class="btn light" data-act="openTpl">テンプレート・設例</button>
+    <a class="btn light" href="https://github.com/Ordinarylawyer/kenu-haitou/blob/main/docs/%E8%AB%96%E7%82%B9%E6%95%B4%E7%90%86.md" target="_blank" rel="noopener noreferrer" title="論点ごとの結論・根拠（条文・判例・文献）・設例">計算の考え方</a>
+    <button class="btn light" data-act="load">JSON を読み込む</button>
+    <button class="btn light" data-act="save">JSON に保存</button>
+    <button class="btn light" data-act="saveAnon">名前等を消した JSON を保存</button>
+    <button class="btn light" data-act="clear">すべて消す</button>
+    <input type="file" id="loadfile" accept=".json,application/json" hidden>
+  </div>
+</header>
+<p class="privacy">入力した情報はこのブラウザの中だけで扱います。サーバーへの送信・保存も、サーバーからのデータの取得もしません（閉じると消えます）。続きをするときは「JSON に保存」で手元に保存し、「JSON を読み込む」で戻します。「名前等を消した JSON を保存」は、誤りの報告や改善の提案に入力例を添えるときのためのもので、債権者・所有者等の名前を「関係者1」のような記号に置き換え、裁判所・事件番号・備考等を消して保存します（金額・日付はそのまま残ります）。</p>
+<main class="layout">
+  <div id="form" class="form-col"><noscript>JavaScript を有効にしてください。</noscript></div>
+  <div class="result-col"><section class="card result"><h2 id="result-title">配当表</h2><div id="result"></div></section></div>
+</main>
+<div id="print-pages" class="pp"></div>
+<p class="license noprint">© 2026 Ordinarylawyer ／ プログラム: MIT License ／ 同梱: JSZip 3.10.1（<a href="vendor/jszip.LICENSE.md" target="_blank" rel="noopener noreferrer">MIT</a>） ／ <a href="https://github.com/Ordinarylawyer/kenu-haitou" target="_blank" rel="noopener noreferrer">GitHub（ソース・誤りの報告・改善の提案）</a> ／ 計算の結果は、利用者の責任で確かめてから使ってください。</p>
+<script src="js/engine/haitou.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="js/app/table.js"></script>
+<script src="js/app/excel.js"></script>
+<script src="js/app/print.js"></script>
+<script src="js/app/examples.js"></script>
+<script src="js/app/main.js"></script>
+</body>
+</html>
