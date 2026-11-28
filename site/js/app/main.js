@@ -65,6 +65,22 @@
     state.costs = (state.costs || []).map((c) => Object.assign(blankCost(), c));
     state.claims = (state.claims || []).map((c) => Object.assign(blankClaim(c.kind), c, { unitReg: Object.assign({}, c.unitReg || {}), claimSeizure: Object.assign(blankClaim(c.kind).claimSeizure, c.claimSeizure || {}) }));
     state.distributees = state.distributees || [];
+    openFilled();
+  }
+  // 折りたたみ欄の中に入力があるか（設例・JSON を読み込んだときに開いておく。見出しに「（入力あり）」と付ける）
+  const filled = (v) => v != null && v !== '' && v !== false && v !== 0 && v !== '0';
+  const secHas = (c) => ['rankNo', 'rankChangedOn', 'increaseFrom', 'increaseOn', 'priorOwner', 'priorPaid', 'priorTwoYearPaid', 'jointSince', 'debtorName'].some((k) => filled(c[k]))
+    || !!(c.link && c.link.mode) || Object.values(c.unitReg || {}).some((r) => r && Object.values(r).some(filled));
+  const etcHas = (c) => ['hold', 'noStatement', 'zeroFiled', 'creditorNote', 'label', 'note'].some((k) => filled(c[k])) || !!(c.claimSeizure && c.claimSeizure.kind);
+  const calcHas = (c) => (c.calcs || []).length > 0 || filled(c.beyond2y);
+  function openFilled() {
+    open.clear();
+    state.claims.forEach((c) => {
+      if (secHas(c)) open.add(`sec${c.id}`);
+      if (etcHas(c)) open.add(`etc${c.id}`);
+      if (calcHas(c)) open.add(`calc${c.id}`);
+    });
+    state.costs.forEach((c, i) => { if ((c.items || []).length) open.add(`cost${i}`); });
   }
 
   function getPath(path) { return path.split('.').reduce((o, k) => (o == null ? o : o[k]), state); }
@@ -285,7 +301,7 @@
         if (c.reimb === 'future') h += hint('配当時の主債務の残高を元本の欄に入れます。停止条件付債権として配当額を供託します（民執法91条1項1号）。');
         if (c.reimb === 'transfer') h += num(p('reimbCap'), '求償権の範囲の額（求償債権の計算による額。円）') + hint('原債権（元本・利息・損害金）を下の欄に入れ、求償権の範囲の額を超える分は除きます（民法501条2項）。');
       }
-      h += `<details class="span-all" ${open.has(`sec${c.id}`) ? 'open' : ''} data-open="sec${c.id}"><summary>順位変更・増額・譲受前の設定・共同担保・結び付け</summary><div class="grid">
+      h += `<details class="span-all" ${open.has(`sec${c.id}`) ? 'open' : ''} data-open="sec${c.id}"><summary>順位変更・増額・譲受前の設定・共同担保・結び付け${secHas(c) ? '（入力あり）' : ''}</summary><div class="grid">
         ${inp(p('rankNo'), '順位番号（順位変更・同順位のとき。小さいほど先）')}${date(p('rankChangedOn'), '順位変更の登記の日')}
         ${num(p('increaseFrom'), c.secType === 'RMTG' ? '増額前の極度額（円）' : '増額前の債権額（円）')}${date(p('increaseOn'), '増額の付記登記の日（国税徴収法18条2項）')}
         ${chk(p('priorOwner'), '現所有者の取得前に設定された担保権（国税徴収法17条）')}
@@ -342,7 +358,7 @@
         <button class="btn small" data-act="bulkInst" data-i="${i}">月ごとに入れる</button> <button class="btn small" data-act="addInst" data-i="${i}">1期を加える</button></div></div>`;
     }
     h += `${num(p('cost'), '費用（円）')}${num(p('interest'), kind === 'TAX' || kind === 'PUB' ? '加算税等（円）' : '利息（円）')}${num(p('damages'), kind === 'TAX' || kind === 'PUB' ? '延滞税等（円）' : '損害金（円）')}${kind === 'SUP' && c.installments.length ? '' : num(p('principal'), kind === 'TAX' || kind === 'PUB' ? '本税（円）' : '元本（円）')}`;
-    h += `<details class="span-all" ${open.has(`calc${c.id}`) || c.calcs.length ? 'open' : ''} data-open="calc${c.id}"><summary>利息・損害金を日割計算する（配当期日まで）${c.calcs.length ? `：${c.calcs.length}行` : ''}</summary>
+    h += `<details class="span-all" ${open.has(`calc${c.id}`) || c.calcs.length ? 'open' : ''} data-open="calc${c.id}"><summary>利息・損害金を日割計算する（配当期日まで）${c.calcs.length ? `：${c.calcs.length}行` : filled(c.beyond2y) ? '（入力あり）' : ''}</summary>
       ${c.calcs.map((l, k) => { const r = HT.calcInterest(l.base, l.rate, l.from, l.to || state.meta.date, l.basis); return `<div class="calc-line">
         ${sel(`${p('calcs')}.${k}.target`, '種類', [['damages', '損害金'], ['interest', '利息']])}${num(`${p('calcs')}.${k}.base`, '元本')}${inp(`${p('calcs')}.${k}.rate`, '年利（%）', 'narrow')}
         ${date(`${p('calcs')}.${k}.from`, '起算日')}${date(`${p('calcs')}.${k}.to`, '終期（空欄は配当期日）')}${sel(`${p('calcs')}.${k}.basis`, '計算方法', [['year', '1年ごとは年利・端数だけ日割（年365日の特約なし）'], ['365', '全期間を年365日で日割（特約あり）'], ['actual', '全期間を日割・うるう年は366日']])}
@@ -350,7 +366,7 @@
       <button class="btn small" data-act="addCalc" data-i="${i}">計算行を加える</button>
       ${kind === 'SEC' && c.secType !== 'RMTG' ? `<p class="hint">計算行の額は上の欄の額に加えます。担保権は配当期日から遡る2年の範囲を超える部分を自動で区切ります（設定）。計算行を使わずに入れた額のうち2年分を超える部分は下の欄に。</p>${num(p('beyond2y'), '最後の2年分を超える利息・損害金（手入力分）')}` : ''}
     </details>`;
-    h += `<details class="span-all" ${open.has(`etc${c.id}`) ? 'open' : ''} data-open="etc${c.id}"><summary>供託・記載の補足</summary><div class="grid">
+    h += `<details class="span-all" ${open.has(`etc${c.id}`) ? 'open' : ''} data-open="etc${c.id}"><summary>供託・記載の補足${etcHas(c) ? '（入力あり）' : ''}</summary><div class="grid">
       ${sel(p('hold'), '配当額を供託する事由', HOLD_OPTS, false, 'wide2')}
       ${kind === 'SEC' || kind === 'SPP' ? `${sel(`${p('claimSeizure')}.kind`, '被担保債権の差押え・仮差押え', [['', 'なし'], ['seize', '差押え'], ['provisional', '仮差押え'], ['multiple', '差押え・仮差押えの競合']], true, 'wide2')}${c.claimSeizure && c.claimSeizure.kind ? `${inp(`${p('claimSeizure')}.creditor`, '差押債権者等')}${num(`${p('claimSeizure')}.amount`, '差押えの額（円）')}${c.claimSeizure.kind === 'seize' ? chk(`${p('claimSeizure')}.collectable`, '取立権がある（差押命令の送達から1週間を経過）') : ''}${hint('担保権の被担保債権が差し押さえられた場合、配当額はそのまま担保権者の欄に記載し、取立権のある差押債権者には差押えの額まで交付し、それ以外は供託します（民執法155条1項・156条の類推。実務上の取扱い）。')}` : ''}` : ''}
       ${chk(p('noStatement'), '債権届出書・債権計算書の提出がない（登記債権額・極度額を記載）')}${chk(p('zeroFiled'), '債権額0円の届出（配当表に載せない）')}
