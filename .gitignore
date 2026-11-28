@@ -2,5 +2,7 @@
 reference/
 tests/local/
 *.pdf
+# 設例の計算過程の PDF 版（tools/setsurei/pdf.mjs で作る）は入れる
+!docs/設例の計算過程.pdf
 node_modules/
 .DS_Store

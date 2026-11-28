@@ -16,6 +16,7 @@
 | 計算のテスト | `tests/engine.mjs` |
 | 入力画面・配当表の表示・印刷・Excel 出力 | `site/js/app/`（`main.js`・`table.js`・`print.js`・`excel.js`）、`site/css/app.css` |
 | 計算の考え方 | `docs/論点整理.md`・`docs/エンジン仕様.md`（計算を変えるときは一緒に直す） |
+| 設例の計算過程（`docs/設例の計算過程.md`・`.pdf`） | 説明文は `tools/setsurei/narrative.mjs`。設例や計算を変えたときは `node tools/setsurei/gen.mjs`（Markdown 版）と `node tools/setsurei/pdf.mjs`（PDF 版。Chrome と pdftotext が必要）で作り直す（作り直していないとテストが失敗する） |
 
 ## 手順（Pull Request）
 
