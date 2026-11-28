@@ -136,6 +136,10 @@
     1: '第1-手続の種類と書面', 2: '第2-配当を受けるべき債権者', 3: '第3-形式的競売', 4: '第4-順位', 5: '第5-債権額',
     6: '第6-複数の物件共同抵当と物上保証', 7: '第7-担保権の処分代位と供託', 8: '第8-一般の先取特権と子の監護の費用', 11: '第11-担保不動産収益執行強制管理',
   };
+  // 設例の計算過程（docs/設例の計算過程.md・.pdf）。設例ごとの見出しには <a id="ex1"> などの目印がある
+  const SETSUREI_MD = `${REPO}/blob/main/docs/${encodeURIComponent('設例の計算過程.md')}`;
+  const SETSUREI_PDF = `${REPO}/blob/main/docs/${encodeURIComponent('設例の計算過程.pdf')}`;
+  const processLink = (id, text) => `<a href="${SETSUREI_MD}#${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">${esc(text || '計算の過程')}</a>`;
   const rontenLink = (r) => `<a href="${REPO}/blob/main/docs/%E8%AB%96%E7%82%B9%E6%95%B4%E7%90%86.md#${encodeURIComponent(RONTEN_SECTIONS[r.split('-')[0]] || '')}" target="_blank" rel="noopener noreferrer">${esc(r)}</a>`;
   let tplOpen = true;
   function renderTemplate() {
@@ -144,8 +148,9 @@
       <p class="hint">典型的な形の入力欄を用意します（今の入力は消えます）。</p>
       <div class="tpl-list">${TEMPLATES.map(([id, t]) => `<button class="btn small" data-act="tpl" data-id="${id}">${esc(t)}</button>`).join('')}</div>
       <details ${example ? 'open' : ''}><summary>設例から選ぶ（${HT.EXAMPLES.length}件。テストで結果を確かめている。複数の論点にわたる設例は、関係する分類のそれぞれに重ねて載せている）</summary>
+      <p class="hint">各設例の計算の順序・考え方と結果は「<a href="${SETSUREI_MD}" target="_blank" rel="noopener noreferrer">設例の計算過程</a>」（<a href="${SETSUREI_PDF}" target="_blank" rel="noopener noreferrer">PDF 版</a>）にまとめています。各設例の「計算の過程」から、その設例の説明に飛べます。</p>
       ${(HT.EXAMPLE_GROUPS || [['設例', HT.EXAMPLES.map((e) => e.id)]]).map(([g, ids]) => { const list = ids.map((id) => HT.EXAMPLES.find((e) => e.id === id)).filter(Boolean); return `<details class="ex-group" ${example && ids.includes(example.id) ? 'open' : ''}><summary>${esc(g)}（${list.length}件）</summary>
-      <ul class="ex-list">${list.map((e) => `<li><button class="link" data-act="ex" data-id="${e.id}">${esc(e.title)}</button>　<span class="hint">${esc(e.note || '')}</span>　${(e.ronten || []).map(rontenLink).join(' ')}</li>`).join('')}</ul></details>`; }).join('')}</details>
+      <ul class="ex-list">${list.map((e) => `<li><button class="link" data-act="ex" data-id="${e.id}">${esc(e.title)}</button>　<span class="hint">${esc(e.note || '')}</span>　${(e.ronten || []).map(rontenLink).join(' ')}　${processLink(e.id)}</li>`).join('')}</ul></details>`; }).join('')}</details>
     </section>`;
   }
 
@@ -164,7 +169,7 @@
     const formal = m.procedure === 'formal';
     const rent = isRent();
     let h = renderTemplate();
-    if (example) h += `<div class="card ex-banner">設例「${esc(example.title)}」を読み込んでいます。${esc(example.note || '')}</div>`;
+    if (example) h += `<div class="card ex-banner">設例「${esc(example.title)}」を読み込んでいます。${esc(example.note || '')}　${processLink(example.id, 'この設例の計算の過程を見る')}</div>`;
     h += `<section class="card"><h2>事件</h2><div class="grid">
       ${sel('meta.procedure', '手続の種類', PROC_OPTS, true, 'wide2')}
       <label class="field wide2"><span class="label">事件番号（1行に1件。二重開始の後行事件も）</span><textarea class="in" rows="2" data-bind="meta.caseNos">${esc(m.caseNos)}</textarea></label>
@@ -424,7 +429,7 @@
     for (const [id, v] of Object.entries(e.paid || {})) { const row = r.allRows.find((x) => x.id === id); if ((row ? row.paid : 0) !== v) bad.push(id); }
     for (const [n, v] of Object.entries(e.surplus || {})) { const row = r.allRows.find((x) => x.type === 'surplus' && x.payee === n); if (!row || row.paid !== v) bad.push(n); }
     if (e.type && r.type !== e.type) bad.push('書面の種類');
-    return bad.length ? `<p class="warn">設例の期待値と違う結果です（${esc(bad.join('、'))}）。入力を書き換えた場合は、この表示は気にしなくて構いません。</p>` : '<p class="ok">設例の期待値（テストで確かめている値）と一致しています。</p>';
+    return bad.length ? `<p class="warn">設例の期待値と違う結果です（${esc(bad.join('、'))}）。入力を書き換えた場合は、この表示は気にしなくて構いません。</p>` : `<p class="ok">設例の期待値（テストで確かめている値）と一致しています。（${processLink(example.id, 'この設例の計算の過程')}）</p>`;
   }
   // 追加配当（民執法92条）
   const heldRowsOf = (r) => (r ? r.allRows.filter((x) => x.type === 'claim' && x.held > 0 && x.holdReason && x.holdReason !== 'claimSeizure') : []);

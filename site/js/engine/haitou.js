@@ -805,7 +805,7 @@
     const firstIn = new Map();
     const isBottom = (e) => tierOf(e) === 'GEN';
 
-    // 二つ以上の物件にかかる優先債権の割付け（民法392条1項、最判平14.10.22民集56巻8号1705頁）
+    // 二つ以上の物件にかかる優先債権の割付け（民法392条1項、最判平14.10.22集民208号291頁）
     const burden = new Map();
     const multis = entities.filter((e) => e._units.length > 1 && !isBottom(e));
     const done = new Set();
