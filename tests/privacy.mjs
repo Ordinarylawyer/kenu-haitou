@@ -7,8 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { root } from './load.mjs';
 
-let fail = 0;
-const t = (name, fn) => { try { fn(); console.log('  ok  ', name); } catch (e) { fail++; console.log('  NG  ', name); console.log(e.message); } };
+let fail = 0, pass = 0;
+const t = (name, fn) => { try { fn(); pass++; console.log('  ok  ', name); } catch (e) { fail++; console.log('  NG  ', name); console.log(e.message); } };
 
 const html = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
 t('CSP で通信を禁止', () => {
@@ -25,6 +25,16 @@ t('通信・保存の API を使わない', () => {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
     assert.doesNotMatch(src, /\b(fetch|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie)\b/, f);
   }
+});
+t('X 等に貼ったときのカード（OGP）', () => {
+  const meta = (attr, name) => { const m = html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`)); return m ? m[1] : null; };
+  const base = 'https://ordinarylawyer.github.io/kenu-haitou/';
+  assert.equal(meta('property', 'og:url'), base);
+  const img = meta('property', 'og:image');
+  assert.ok(img && img.startsWith(base), `og:image が自分の公開ページの画像を指していない：${img}`);
+  assert.ok(fs.existsSync(path.join(root, 'site', img.slice(base.length))), `og:image のファイルが site/ にない：${img}`);
+  assert.ok(meta('property', 'og:title') && meta('property', 'og:description'));
+  assert.equal(meta('name', 'twitter:card'), 'summary_large_image');
 });
 t('参考資料をリポジトリに入れない', () => {
   const gi = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
@@ -48,5 +58,5 @@ t('公開しない語をリポジトリに書かない', () => {
     for (const w of words) assert.ok(!src.includes(w), `${path.relative(root, f)} に公開しない語があります`);
   }
 });
-console.log(`privacy: ${5 - fail} passed, ${fail} failed`);
+console.log(`privacy: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

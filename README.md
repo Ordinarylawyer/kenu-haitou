@@ -59,6 +59,7 @@
 | `site/js/app/` | 画面、配当表（HTML）、印刷のページ組み、Excel 出力、設例 |
 | `site/vendor/jszip.min.js` | JSZip 3.10.1（MIT。Excel の作成に使う） |
 | `tests/` | テスト（`node tests/run.mjs`）。設例の期待値と不変条件を確かめる |
+| `.github/workflows/` | `site/` を GitHub Pages に公開するワークフロー（`pages.yml`）と、PR・ブランチで検査を走らせるワークフロー（`check.yml`）。どちらも `node tests/run.mjs` を実行する |
 | `docs/論点整理.md` | 検討した論点の結論・根拠・他の立場・設例 |
 | `docs/エンジン仕様.md` | 入力・処理の流れ・出力 |
 
