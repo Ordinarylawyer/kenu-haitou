@@ -1425,7 +1425,7 @@
       case 'GPP': {
         if (c.gppRegisteredOn) return `${d(c.gppRegisteredOn)} 一般の先取特権（${HT.GPP_CLASS_LABEL[int(c.gppClass) || 2]}）`;
         const what = c._supPart === 'lien' ? '子の監護の費用' : c.condoLien ? '区分所有法7条' : `先取特権（${HT.GPP_CLASS_LABEL[int(c.gppClass) || 2]}）`;
-        if (c._basis === 'later' || c._basis === 'applicant') return `${d(c.registeredOn || c.filedOn)}差押（${what}）`.replace(/^差押/, '差押');
+        if (c._basis === 'later' || c._basis === 'applicant') return `${d(c.registeredOn || c.filedOn)}差押（${what}）`;
         return `${d(c.demandOn)}配当要求（${what}）`;
       }
       case 'PRV': return `${d(c.registeredOn)}仮差押（一般債権）`;
