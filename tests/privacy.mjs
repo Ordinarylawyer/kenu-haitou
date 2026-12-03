@@ -17,7 +17,7 @@ t('CSP で通信を禁止', () => {
   assert.match(html, /default-src 'self'/);
 });
 t('外部のスクリプト・スタイルを読まない', () => {
-  assert.doesNotMatch(html, /<(script|link)[^>]+(src|href)="https?:/);
+  assert.doesNotMatch(html, /<(script|link(?![^>]*rel="canonical"))[^>]+(src|href)="https?:/);
 });
 const jsFiles = ['site/js/engine/haitou.js', 'site/js/app/table.js', 'site/js/app/excel.js', 'site/js/app/print.js', 'site/js/app/examples.js', 'site/js/app/main.js'];
 t('通信・保存の API を使わない', () => {
@@ -35,6 +35,7 @@ t('X 等に貼ったときのカード（OGP）', () => {
   assert.ok(fs.existsSync(path.join(root, 'site', img.slice(base.length))), `og:image のファイルが site/ にない：${img}`);
   assert.ok(meta('property', 'og:title') && meta('property', 'og:description'));
   assert.equal(meta('name', 'twitter:card'), 'summary_large_image');
+  assert.ok(html.includes(`<link rel="canonical" href="${base}">`), `canonical が公開ページを指していない`);
 });
 t('参考資料をリポジトリに入れない', () => {
   const gi = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
