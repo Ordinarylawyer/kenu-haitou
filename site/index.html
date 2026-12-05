@@ -42,6 +42,18 @@
   <div id="form" class="form-col"><noscript>JavaScript を有効にしてください。</noscript></div>
   <div class="result-col"><section class="card result"><h2 id="result-title">配当表</h2><div id="result"></div></section></div>
 </main>
+<section class="site-about" aria-labelledby="site-about-h">
+  <h2 id="site-about-h">このアプリについて</h2>
+  <p>不動産執行（担保不動産競売・強制競売・形式的競売・担保不動産収益執行・強制管理）の配当額を計算し、実務の書式で配当表（売却代金交付計算書・分配金交付計算書・弁済金交付計算書・配当計算書）を作る Web アプリです。</p>
+  <ul>
+    <li>配当を受けるべき債権者の判定（民執法87条）と、手続費用・担保権相互・担保権と公租公課などの順位を扱います。</li>
+    <li>抵当権の最後の2年分、根抵当権の極度額を計算します。</li>
+    <li>共同抵当の同時配当（民法392条1項）と異時配当の代位（同条2項後段）、物上保証人所有物件に対応します。</li>
+    <li>仮差押えに後れる担保権と二重配当表、配当額の供託（民執法91条1項）を扱います。</li>
+  </ul>
+  <p>計算の考え方と使い方は <a href="https://github.com/Ordinarylawyer/kenu-haitou" target="_blank" rel="noopener noreferrer">GitHub のリポジトリ</a>にあります。入力した情報はブラウザの外に送りません。</p>
+  <p class="site-about-more">ほかのアプリ：<a href="https://ordinarylawyer.github.io/" target="_blank" rel="noopener noreferrer">民事実務の Web アプリ（一覧）</a></p>
+</section>
 <div id="print-pages" class="pp"></div>
 <p class="license noprint">© 2026 Ordinarylawyer ／ プログラム: MIT License ／ 同梱: JSZip 3.10.1（<a href="vendor/jszip.LICENSE.md" target="_blank" rel="noopener noreferrer">MIT</a>） ／ <a href="https://github.com/Ordinarylawyer/kenu-haitou" target="_blank" rel="noopener noreferrer">GitHub（ソース・誤りの報告・改善の提案）</a> ／ 計算の結果は、利用者の責任で確かめてから使ってください。</p>
 <script src="js/engine/haitou.js"></script>
